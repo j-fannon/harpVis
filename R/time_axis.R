@@ -253,20 +253,18 @@ parse_times <- function(times_in, time_var, all_time_vars = NULL, vd = list()) {
   # If there are multiple possible time vars, then to plot "All|;" for a given
   # time_var you need to have "All|;" existing across each time_var
   if ((!is.null(all_time_vars)) && (length(vd) > 0)) {
-    tdf <- NULL
-    for (ctv in all_time_vars) {
-      data_times    <- Reduce(
-        union, lapply(vd, function(x) x[[ctv]])
-      )
-      all_el  <- grep("^All$|;", data_times)
-      if (is.null(tdf)) {
-        tdf <- all_el
-      } else {
-        tdf <- intersect(tdf,all_el)
+    for (df in vd) {
+      if (!all(all_time_vars %in% names(df))) {
+        next
       }
-    }
-    if (length(tdf) > 0) {
-      has_all <- TRUE
+      matching_rows <- df %>%
+        dplyr::filter(
+          dplyr::if_all(dplyr::all_of(all_time_vars), ~ grepl("^All$|;",.x))
+        )
+      if (nrow(matching_rows) > 0){
+        has_all <- TRUE
+        all_el  <- grep("^All$|;", times_in)
+      }
     }
   } else {
     all_el  <- grep("^All$|;", times_in)
