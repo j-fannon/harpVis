@@ -1426,18 +1426,20 @@ get_times <- function(df, time_var) {
 # Function to see if "All" should be included in lead time selection
 all_cols_all <- function(.verif_data, el) {
   # Is group_vars a list of lists?
-  nested_lists <- (sum(vapply(attr(.verif_data,"group_vars"),is.list,logical(1))) == length(attr(.verif_data,"group_vars")))
+  group_vars <- attr(.verif_data, "group_vars")
+  if (is.null(group_vars) || length(group_vars) == 0) {
+    return(FALSE)
+  }
+  nested_lists <- all(vapply(group_vars, is.list, logical(1)))
   if (nested_lists) {
-    group_cols <- c()
-    for (ii in seq(1,length(attr(.verif_data,"group_vars")))) {
-      group_tmp <- grep(
+    group_cols <- unique(unlist(lapply(group_vars, function(inner) {
+      grep(
         "threshold",
-        Reduce(union, attr(.verif_data, "group_vars")[[ii]]),
+        Reduce(union, inner),
         inv = TRUE,
         value = TRUE
       )
-      group_cols <- unique(c(group_cols,group_tmp))
-    }
+    }), use.names = FALSE))
   } else {
     group_cols <- grep(
       "threshold",
@@ -1445,6 +1447,9 @@ all_cols_all <- function(.verif_data, el) {
       inv = TRUE,
       value = TRUE
     )
+  }
+  if (length(group_cols) == 0) {
+    return(FALSE)
   }
   nrow(
     dplyr::filter(
