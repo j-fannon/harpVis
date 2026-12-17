@@ -1412,7 +1412,7 @@ get_times <- function(df, time_var) {
   times_in <- as.character(unique(df[[time_var]]))
 
   times <- times_in[grep("All|;", times_in, invert = TRUE)]
-  if (grepl("dttm", time_var)) {
+  if (grepl("dttm|valid_ymd", time_var)) {
     times_dttm <- do.call(c, lapply(times, as.POSIXct, tz = "UTC"))
     times <- times[order(match(times, times_dttm))]
     names(times) <- format(times_dttm, "%H:%M %d %b %Y")
