@@ -1434,7 +1434,7 @@ filter_for_x <- function(plot_data, x_axis_name, flip_axes, facet_vars) {
     if (any(grepl("All|;", plot_data[[x_axis_name]]))) {
       return(dplyr::distinct(plot_data))
     }
-    if (grepl("dttm", x_axis_name)) {
+    if (grepl("dttm|valid_ymd", x_axis_name)) {
       plot_data[[x_axis_name]] <- do.call(
         c, lapply(plot_data[[x_axis_name]], as.POSIXct, tz = "UTC")
       )

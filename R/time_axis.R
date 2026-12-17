@@ -215,7 +215,7 @@ parse_times <- function(times_in, time_var) {
     has_all <- TRUE
   }
   times <- times_in[times_in != "All"]
-  if (grepl("dttm|validdate|fcdate", time_var)) {
+  if (grepl("dttm|validdate|fcdate|valid_ymd", time_var)) {
     times_dttm <- do.call(c, lapply(times, as.POSIXct, tz = "UTC"))
     times <- times[order(match(times, times_dttm))]
     names(times) <- format(times_dttm, "%H:%M %d %b %Y")
