@@ -1376,7 +1376,7 @@ get_attrs.harp_verif <- function(x, readable_dttm = TRUE) {
 
 filter_for_x <- function(plot_data, x_axis_name, flip_axes, facet_vars) {
   possible_x_axes <- intersect(
-    c("lead_time", "valid_dttm", "valid_hour"),
+    c("lead_time", "valid_dttm", "valid_hour", "valid_ymd"),
     colnames(plot_data)
   )
 
@@ -1434,7 +1434,7 @@ filter_for_x <- function(plot_data, x_axis_name, flip_axes, facet_vars) {
     if (any(grepl("All|;", plot_data[[x_axis_name]]))) {
       return(dplyr::distinct(plot_data))
     }
-    if (grepl("dttm", x_axis_name)) {
+    if (grepl("dttm|valid_ymd", x_axis_name)) {
       plot_data[[x_axis_name]] <- do.call(
         c, lapply(plot_data[[x_axis_name]], as.POSIXct, tz = "UTC")
       )
