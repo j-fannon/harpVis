@@ -1425,12 +1425,32 @@ get_times <- function(df, time_var) {
 
 # Function to see if "All" should be included in lead time selection
 all_cols_all <- function(.verif_data, el) {
-  group_cols <- grep(
-    "threshold",
-    Reduce(union, attr(.verif_data, "group_vars")),
-    inv = TRUE,
-    value = TRUE
-  )
+  # Is group_vars a list of lists?
+  group_vars <- attr(.verif_data, "group_vars")
+  if (is.null(group_vars) || length(group_vars) == 0) {
+    return(FALSE)
+  }
+  nested_lists <- all(vapply(group_vars, is.list, logical(1)))
+  if (nested_lists) {
+    group_cols <- unique(unlist(lapply(group_vars, function(inner) {
+      grep(
+        "threshold",
+        Reduce(union, inner),
+        inv = TRUE,
+        value = TRUE
+      )
+    }), use.names = FALSE))
+  } else {
+    group_cols <- grep(
+      "threshold",
+      Reduce(union, attr(.verif_data, "group_vars")),
+      inv = TRUE,
+      value = TRUE
+    )
+  }
+  if (length(group_cols) == 0) {
+    return(FALSE)
+  }
   nrow(
     dplyr::filter(
       .verif_data[[el]],
